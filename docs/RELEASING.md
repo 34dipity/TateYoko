@@ -77,7 +77,7 @@ The check uses the real certificate and needs environment approval.
 Run the following commands to verify the downloaded distribution.
 
 ```powershell
-gh attestation verify TateYoko.msixbundle --repo P4suta/TateYoko
+gh attestation verify TateYoko.msixbundle --repo 34dipity/TateYoko
 Get-Content SHA256SUMS.txt
 Get-FileHash TateYoko.msixbundle -Algorithm SHA256
 Get-AuthenticodeSignature TateYoko.msixbundle | Format-List
