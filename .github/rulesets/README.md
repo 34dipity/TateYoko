@@ -1,17 +1,14 @@
 # Repository rulesets
 
-These JSON files document the repository rulesets under
-[Settings → Rules → Rulesets](https://github.com/P4suta/TateYoko/settings/rules).
-GitHub does **not** apply them from the repo automatically — they are the source
-of truth, applied via the API:
+These JSON files document the repository rulesets under [Settings → Rules → Rulesets](https://github.com/34dipity/TateYoko/settings/rules).
+GitHub does **not** apply them from the repo automatically — they are the source of truth, applied via the API:
 
 ```sh
-gh api --method POST repos/P4suta/TateYoko/rulesets \
+gh api --method POST repos/34dipity/TateYoko/rulesets \
   --input .github/rulesets/protect-default-branch.json
 ```
 
-To update an existing ruleset, `PUT repos/P4suta/TateYoko/rulesets/<id>` with the
-same file.
+To update an existing ruleset, `PUT repos/34dipity/TateYoko/rulesets/<id>` with the same file.
 
 | Ruleset | Target | Effect |
 | ------- | ------ | ------ |

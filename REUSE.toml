@@ -1,7 +1,7 @@
 version = 1
 SPDX-PackageName = "TateYoko"
 SPDX-PackageSupplier = "Person: Yasunobu Sakashita"
-SPDX-PackageDownloadLocation = "https://github.com/P4suta/TateYoko"
+SPDX-PackageDownloadLocation = "https://github.com/34dipity/TateYoko"
 
 [[annotations]]
 path = "**"
