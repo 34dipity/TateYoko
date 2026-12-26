@@ -16,6 +16,10 @@ internal static partial class PackApplication
     private const string BuildToolsVersion = "10.0.28000.2526";
     private const string ExpectedPublisher = "CN=Yasunobu Sakashita";
     private const string PackageIdentity = "P4suta.TateYoko";
+    private const string ReleaseDownloads =
+        "https://github.com/34dipity/TateYoko/releases/latest/download/";
+    private const string InstallerUri = ReleaseDownloads + "TateYoko.appinstaller";
+    private const string BundleUri = ReleaseDownloads + "TateYoko.msixbundle";
     private static readonly UTF8Encoding Utf8NoBom = new(false);
 
     internal static int Run(string[] args)
@@ -307,20 +311,14 @@ internal static partial class PackApplication
                 new XDeclaration("1.0", "utf-8", null),
                 new XElement(
                     ns + "AppInstaller",
-                    new XAttribute(
-                        "Uri",
-                        "https://github.com/P4suta/TateYoko/releases/latest/download/TateYoko.appinstaller"
-                    ),
+                    new XAttribute("Uri", InstallerUri),
                     new XAttribute("Version", AppxVersion),
                     new XElement(
                         ns + "MainBundle",
                         new XAttribute("Name", PackageIdentity),
                         new XAttribute("Publisher", ExpectedPublisher),
                         new XAttribute("Version", AppxVersion),
-                        new XAttribute(
-                            "Uri",
-                            "https://github.com/P4suta/TateYoko/releases/latest/download/TateYoko.msixbundle"
-                        )
+                        new XAttribute("Uri", BundleUri)
                     ),
                     new XElement(
                         ns + "UpdateSettings",
@@ -804,16 +802,8 @@ internal static partial class PackApplication
             AssertAttribute(mainBundle, "Name", PackageIdentity);
             AssertAttribute(mainBundle, "Publisher", ExpectedPublisher);
             AssertAttribute(mainBundle, "Version", AppxVersion);
-            AssertAttribute(
-                root,
-                "Uri",
-                "https://github.com/P4suta/TateYoko/releases/latest/download/TateYoko.appinstaller"
-            );
-            AssertAttribute(
-                mainBundle,
-                "Uri",
-                "https://github.com/P4suta/TateYoko/releases/latest/download/TateYoko.msixbundle"
-            );
+            AssertAttribute(root, "Uri", InstallerUri);
+            AssertAttribute(mainBundle, "Uri", BundleUri);
             XElement onLaunch = root.Descendants()
                 .Single(element => element.Name.LocalName == "OnLaunch");
             AssertAttribute(onLaunch, "HoursBetweenUpdateChecks", "12");

@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param()
+param([switch]$AppInstallerOnly)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -231,6 +231,49 @@ try {
         Assert-Condition `
             -Condition ([IO.File]::Exists($assembly)) `
             -Message "Build release tools before running contract tests: $assembly"
+    }
+
+    $assembly = [Reflection.Assembly]::LoadFrom($packAssembly)
+    $optionsType = $assembly.GetType('PackApplication+PackOptions', $true)
+    $packagerType = $assembly.GetType('PackApplication+Packager', $true)
+    $flags = [Reflection.BindingFlags]'Instance,NonPublic'
+    $options = [Activator]::CreateInstance($optionsType, @('1.2.3', 'Release'))
+    $packager = [Activator]::CreateInstance(
+        $packagerType, $flags, $null, @($testRoot, $options), $null)
+    $unsigned = [IO.Path]::Combine($testRoot, 'publish', 'unsigned')
+    [IO.Directory]::CreateDirectory($unsigned) | Out-Null
+    $installer = [IO.Path]::Combine($unsigned, 'TateYoko.appinstaller')
+    $packagerType.GetMethod('WriteAppInstaller', $flags).Invoke($packager, @())
+    $validate = $packagerType.GetMethod(
+        'ValidateAppInstaller', $flags, $null, [type[]]@([string]), $null)
+    $validate.Invoke($packager, @($installer))
+    $download = 'https://github.com/34dipity/TateYoko/releases/latest/download'
+    foreach ($file in @('TateYoko.appinstaller', 'TateYoko.msixbundle')) {
+        $document = [xml][IO.File]::ReadAllText($installer)
+        $element = $document.DocumentElement
+        if ($file -eq 'TateYoko.msixbundle') {
+            $element = $element.MainBundle
+            Assert-Condition ($element.Name -ceq 'P4suta.TateYoko') 'Package identity changed.'
+        }
+        Assert-Condition ($element.Uri -ceq "$download/$file") "Wrong update URL for $file."
+        $element.SetAttribute('Uri', "https://example.invalid/$file")
+        $document.Save($installer)
+        try {
+            $validate.Invoke($packager, @($installer))
+            throw "An invalid update URL was accepted for $file."
+        }
+        catch {
+            $cause = $_.Exception.GetBaseException()
+            if ($cause -isnot [InvalidOperationException] -or
+                -not $cause.Message.StartsWith("$($element.LocalName).Uri is '")) {
+                throw
+            }
+        }
+        $element.SetAttribute('Uri', "$download/$file")
+        $document.Save($installer)
+    }
+    if ($AppInstallerOnly) {
+        return
     }
 
     $signable = Invoke-ReleaseTool `
